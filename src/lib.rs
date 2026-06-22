@@ -25,8 +25,8 @@ impl CommonDir {
         naive_find_common_dir(paths)
     }
 
-    /// The found common root path
-    pub fn common_root(&self) -> &Path {
+    /// The ancestor of a given set of input paths
+    pub fn common_dir(&self) -> &Path {
         self.0.as_path()
     }
 
@@ -35,13 +35,15 @@ impl CommonDir {
         self.1.iter().map(|(lp, _)| lp.as_path()).collect()
     }
 
-    ///  The k's in `concat(common dir, k)`
-    pub fn path_branches(&self) -> Vec<&Path> {
+    /// The suffixes that follow the common ancestor.
+    ///
+    /// The suffix is the `k` in `input = concat(common ancestor, k)`.
+    pub fn suffixes(&self) -> Vec<&Path> {
         self.1.iter().map(|(_, rp)| rp.as_path()).collect()
     }
 
-    /// A tuple of the original input path, and its path branch
-    pub fn path_combinations(&self) -> Vec<(&Path, &Path)> {
+    /// A tuple of the original input path, and its suffix
+    pub fn pairs(&self) -> Vec<(&Path, &Path)> {
         self.1
             .iter()
             .map(|(lp, rp)| (lp.as_path(), rp.as_path()))
@@ -146,13 +148,13 @@ mod test {
         ])
         .unwrap();
 
-        assert_eq!(common.common_root(), Path::new("/my"));
+        assert_eq!(common.common_dir(), Path::new("/my"));
 
-        let stem = common.path_branches();
+        let suffixes = common.suffixes();
 
-        assert_eq!(stem[0], Path::new("common/path/a.png"));
-        assert_eq!(stem[1], Path::new("common/path/b.png"));
-        assert_eq!(stem[2], Path::new("uncommon/path/c.png"));
+        assert_eq!(suffixes[0], Path::new("common/path/a.png"));
+        assert_eq!(suffixes[1], Path::new("common/path/b.png"));
+        assert_eq!(suffixes[2], Path::new("uncommon/path/c.png"));
     }
 
     #[test]
@@ -164,26 +166,26 @@ mod test {
         ])
         .unwrap();
 
-        assert_eq!(common.common_root(), Path::new("/my/common/path/"));
+        assert_eq!(common.common_dir(), Path::new("/my/common/path/"));
 
-        let stem = common.path_branches();
+        let suffixes = common.suffixes();
 
-        assert_eq!(stem[0], Path::new("a.png"));
-        assert_eq!(stem[1], Path::new("b.png"));
-        assert_eq!(stem[2], Path::new("c.png"));
+        assert_eq!(suffixes[0], Path::new("a.png"));
+        assert_eq!(suffixes[1], Path::new("b.png"));
+        assert_eq!(suffixes[2], Path::new("c.png"));
     }
 
     #[test]
     fn no_path_before_file() {
         let common = CommonDir::try_new(vec!["a.png", "b.png", "c.png"]).unwrap();
 
-        assert_eq!(common.common_root(), Path::new(""));
+        assert_eq!(common.common_dir(), Path::new(""));
 
-        let stem = common.path_branches();
+        let suffixes = common.suffixes();
 
-        assert_eq!(stem[0], Path::new("a.png"));
-        assert_eq!(stem[1], Path::new("b.png"));
-        assert_eq!(stem[2], Path::new("c.png"));
+        assert_eq!(suffixes[0], Path::new("a.png"));
+        assert_eq!(suffixes[1], Path::new("b.png"));
+        assert_eq!(suffixes[2], Path::new("c.png"));
     }
 
     #[test]
