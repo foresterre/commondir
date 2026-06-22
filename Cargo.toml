@@ -10,4 +10,4 @@ edition = "2021"
 rust-version = "1.60"
 
 [dependencies]
-thiserror = "1"
+thiserror = "2"
